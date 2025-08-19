@@ -1,50 +1,45 @@
 import { QueryClient, QueryFunction } from "@tanstack/react-query";
+import { mockDataMap } from "./mockData";
 
-async function throwIfResNotOk(res: Response) {
-  if (!res.ok) {
-    const text = (await res.text()) || res.statusText;
-    throw new Error(`${res.status}: ${text}`);
-  }
-}
-
-export async function apiRequest(
-  method: string,
-  url: string,
-  data?: unknown | undefined,
-): Promise<Response> {
-  const res = await fetch(url, {
-    method,
-    headers: data ? { "Content-Type": "application/json" } : {},
-    body: data ? JSON.stringify(data) : undefined,
-    credentials: "include",
-  });
-
-  await throwIfResNotOk(res);
-  return res;
-}
-
-type UnauthorizedBehavior = "returnNull" | "throw";
+// Mock query function for static deployment
 export const getQueryFn: <T>(options: {
-  on401: UnauthorizedBehavior;
+  on401: "returnNull" | "throw";
 }) => QueryFunction<T> =
   ({ on401: unauthorizedBehavior }) =>
   async ({ queryKey }) => {
-    const res = await fetch(queryKey.join("/") as string, {
-      credentials: "include",
-    });
-
-    if (unauthorizedBehavior === "returnNull" && res.status === 401) {
+    const queryString = queryKey.join("/") as string;
+    
+    // Return mock data if available
+    if (mockDataMap[queryString]) {
+      // Simulate network delay
+      await new Promise(resolve => setTimeout(resolve, 100));
+      return mockDataMap[queryString];
+    }
+    
+    // For lesson detail queries like /api/lessons/1
+    if (queryString.startsWith('/api/lessons/')) {
+      const lessonId = queryString.split('/').pop();
+      const lessons = mockDataMap['/api/lessons'];
+      const lesson = lessons.find((l: any) => l.id === lessonId);
+      if (lesson) {
+        await new Promise(resolve => setTimeout(resolve, 100));
+        return lesson;
+      }
+    }
+    
+    // Return null for auth queries
+    if (unauthorizedBehavior === "returnNull") {
       return null;
     }
-
-    await throwIfResNotOk(res);
-    return await res.json();
+    
+    // Throw error for unknown queries
+    throw new Error(`No mock data available for: ${queryString}`);
   };
 
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      queryFn: getQueryFn({ on401: "throw" }),
+      queryFn: getQueryFn({ on401: "returnNull" }),
       refetchInterval: false,
       refetchOnWindowFocus: false,
       staleTime: Infinity,

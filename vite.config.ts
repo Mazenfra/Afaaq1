@@ -7,9 +7,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, './src'),
-      '@assets': path.resolve(__dirname, '../attached_assets'),
-      '@shared': path.resolve(__dirname, '../shared')
+      '@': path.resolve(__dirname, './src')
     }
   },
   build: {
@@ -25,12 +23,6 @@ export default defineConfig({
     }
   },
   server: {
-    port: 3000,
-    proxy: {
-      '/api': {
-        target: 'http://localhost:5000',
-        changeOrigin: true
-      }
-    }
+    port: 3000
   }
 })

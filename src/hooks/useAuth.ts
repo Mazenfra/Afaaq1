@@ -1,32 +1,30 @@
-import { useQuery } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
 
+// Mock user data for static deployment
+const mockUser = {
+  id: "1",
+  email: "teacher@example.com",
+  firstName: "John",
+  lastName: "Doe",
+  role: "teacher"
+};
+
 export function useAuth() {
-  const [authChecked, setAuthChecked] = useState(false);
-  
-  const { data: user, isLoading, error } = useQuery({
-    queryKey: ["/api/auth/user"],
-    retry: false,
-    staleTime: 1000 * 60 * 5, // 5 minutes
-    refetchOnWindowFocus: false,
-    refetchOnMount: false,
-    refetchInterval: false,
-    enabled: !authChecked, // Only run once
-  });
+  const [isLoading, setIsLoading] = useState(true);
+  const [user, setUser] = useState(mockUser);
 
-  // If we get a 401 error or complete successfully, mark auth as checked
   useEffect(() => {
-    if (error || user || (!isLoading && !user)) {
-      setAuthChecked(true);
-    }
-  }, [error, user, isLoading]);
+    // Simulate loading
+    const timer = setTimeout(() => {
+      setIsLoading(false);
+    }, 500);
 
-  // If we get a 401 error, the user is not authenticated
-  const is401Error = error && (error as any).message?.includes('401');
+    return () => clearTimeout(timer);
+  }, []);
 
   return {
     user,
-    isLoading: isLoading && !authChecked,
-    isAuthenticated: !!user && !is401Error,
+    isLoading,
+    isAuthenticated: true, // Always authenticated for demo
   };
 }

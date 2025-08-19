@@ -4,7 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { useLanguage } from "@/contexts/language-context";
 import { useQuery } from "@tanstack/react-query";
 import { Sprout, Wrench, ServerCog, Box, Settings, Cpu, ChevronRight } from "lucide-react";
-import steamKitImage from "@assets/3d6eda70-9a41-439f-b7c5-d303f49416f8_1754863007760.png";
+import steamKitImage from "/assets/3d6eda70-9a41-439f-b7c5-d303f49416f8_1754863007760.png";
 
 interface Level {
   id: string;

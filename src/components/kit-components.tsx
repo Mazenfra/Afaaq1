@@ -1,7 +1,7 @@
 import { useLanguage } from "@/contexts/language-context";
 import { Card, CardContent } from "@/components/ui/card";
 import { CheckCircle, Calendar, BookOpen, Target, Blocks, Lightbulb, Cog } from "lucide-react";
-import kitImage from "@assets/d37ff72f-56a2-47f8-903d-307b68a55a01_1754862431996.png";
+import kitImage from "/assets/d37ff72f-56a2-47f8-903d-307b68a55a01_1754862431996.png";
 
 export function KitComponents() {
   const { t } = useLanguage();

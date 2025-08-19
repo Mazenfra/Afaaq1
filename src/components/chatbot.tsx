@@ -4,8 +4,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useLanguage } from "@/contexts/language-context";
-import { useMutation } from "@tanstack/react-query";
-import { apiRequest } from "@/lib/queryClient";
 import { MessageCircle, Send, X, Bot, User, Loader2 } from "lucide-react";
 
 interface ChatMessage {
@@ -27,50 +25,50 @@ export function Chatbot({ className }: ChatbotProps) {
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const chatMutation = useMutation({
-    mutationFn: async (userMessage: string) => {
-      const response = await fetch('/api/chat', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          message: userMessage,
-          language: language,
-          conversationHistory: messages.slice(-5) // Send last 5 messages for context
-        })
-      });
-      
-      if (!response.ok) {
-        throw new Error('Failed to send message');
-      }
-      
-      return response.json();
-    },
-    onSuccess: (data) => {
-      const assistantMessage: ChatMessage = {
-        id: Date.now().toString() + '-assistant',
-        role: 'assistant',
-        content: data.message,
-        timestamp: new Date()
-      };
-      setMessages(prev => [...prev, assistantMessage]);
-    },
-    onError: (error) => {
-      const errorMessage: ChatMessage = {
-        id: Date.now().toString() + '-error',
-        role: 'assistant',
-        content: language === 'ar' 
-          ? "أعتذر، حدث خطأ. يرجى المحاولة مرة أخرى."
-          : "Sorry, something went wrong. Please try again.",
-        timestamp: new Date()
-      };
-      setMessages(prev => [...prev, errorMessage]);
+  const [isLoading, setIsLoading] = useState(false);
+
+  // Mock chat function for static deployment
+  const sendMessage = async (userMessage: string) => {
+    setIsLoading(true);
+    
+    // Simulate API delay
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    
+    // Mock responses based on keywords
+    let response = "";
+    const message = userMessage.toLowerCase();
+    
+    if (message.includes('hello') || message.includes('hi') || message.includes('مرحبا')) {
+      response = language === 'ar' 
+        ? "مرحباً! كيف يمكنني مساعدتك في تعليم STEAM؟"
+        : "Hello! How can I help you with STEAM education?";
+    } else if (message.includes('curriculum') || message.includes('منهج')) {
+      response = language === 'ar'
+        ? "منهجنا يتكون من ثلاثة مستويات: طقم البداية، طقم البناء، وطقم المهندس."
+        : "Our curriculum consists of three levels: Starter Kit, Builder Kit, and Engineer Kit.";
+    } else if (message.includes('lesson') || message.includes('درس')) {
+      response = language === 'ar'
+        ? "لدينا 72 درس تفاعلي تغطي المفاهيم الميكانيكية والبرمجة."
+        : "We have 72 interactive lessons covering mechanical concepts and programming.";
+    } else {
+      response = language === 'ar'
+        ? "شكراً لسؤالك! يمكنني مساعدتك في معلومات حول المنهج والدروس والمكونات."
+        : "Thank you for your question! I can help you with information about curriculum, lessons, and components.";
     }
-  });
+    
+    const assistantMessage: ChatMessage = {
+      id: Date.now().toString() + '-assistant',
+      role: 'assistant',
+      content: response,
+      timestamp: new Date()
+    };
+    
+    setMessages(prev => [...prev, assistantMessage]);
+    setIsLoading(false);
+  };
 
   const handleSendMessage = () => {
-    if (!inputValue.trim() || chatMutation.isPending) return;
+    if (!inputValue.trim() || isLoading) return;
 
     const userMessage: ChatMessage = {
       id: Date.now().toString() + '-user',
@@ -80,7 +78,7 @@ export function Chatbot({ className }: ChatbotProps) {
     };
 
     setMessages(prev => [...prev, userMessage]);
-    chatMutation.mutate(inputValue.trim());
+    sendMessage(inputValue.trim());
     setInputValue("");
   };
 
@@ -190,7 +188,7 @@ export function Chatbot({ className }: ChatbotProps) {
                 ))}
 
                 {/* Loading indicator */}
-                {chatMutation.isPending && (
+                {isLoading && (
                   <div className="flex gap-3">
                     <div className="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center flex-shrink-0">
                       <Bot className="w-4 h-4 text-gray-600 dark:text-gray-300" />
@@ -218,11 +216,11 @@ export function Chatbot({ className }: ChatbotProps) {
                   onKeyPress={handleKeyPress}
                   placeholder={language === 'ar' ? 'اكتب رسالتك...' : 'Type your message...'}
                   className={`flex-1 ${language === 'ar' ? 'text-right' : 'text-left'}`}
-                  disabled={chatMutation.isPending}
+                  disabled={isLoading}
                 />
                 <Button
                   onClick={handleSendMessage}
-                  disabled={!inputValue.trim() || chatMutation.isPending}
+                  disabled={!inputValue.trim() || isLoading}
                   className="bg-blue-600 hover:bg-blue-700"
                 >
                   <Send className="w-4 h-4" />

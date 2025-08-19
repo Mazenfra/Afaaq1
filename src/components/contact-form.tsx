@@ -44,34 +44,24 @@ export function ContactForm() {
     },
   });
 
-  const contactMutation = useMutation({
-    mutationFn: async (data: ContactFormData) => {
-      return apiRequest("POST", "/api/public/contact", {
-        ...data,
-        gradeLevels: selectedGrades,
-      });
-    },
-    onSuccess: () => {
-      toast({
-        title: "Success!",
-        description: "Your inquiry has been submitted successfully. We'll contact you soon!",
-        duration: 5000,
-      });
-      form.reset();
-      setSelectedGrades([]);
-    },
-    onError: (error) => {
-      toast({
-        title: "Error",
-        description: "Failed to submit inquiry. Please try again.",
-        variant: "destructive",
-      });
-      console.error("Contact form error:", error);
-    },
-  });
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const onSubmit = (data: ContactFormData) => {
-    contactMutation.mutate(data);
+  const onSubmit = async (data: ContactFormData) => {
+    setIsSubmitting(true);
+    
+    // Simulate API call
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    
+    // Mock success response
+    toast({
+      title: "Success!",
+      description: "Your inquiry has been submitted successfully. We'll contact you soon!",
+      duration: 5000,
+    });
+    
+    form.reset();
+    setSelectedGrades([]);
+    setIsSubmitting(false);
   };
 
   const gradeLevelOptions = [
@@ -239,14 +229,14 @@ export function ContactForm() {
                     )}
                   />
 
-                  <Button
-                    type="submit"
-                    disabled={contactMutation.isPending}
-                    className="w-full bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-semibold py-4 transition-all duration-300 hover:scale-105"
-                  >
-                    <Send className="w-5 h-5 mr-2" />
-                    {contactMutation.isPending ? "Sending..." : t('contact.form.submit')}
-                  </Button>
+                                     <Button
+                     type="submit"
+                     disabled={isSubmitting}
+                     className="w-full bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-semibold py-4 transition-all duration-300 hover:scale-105"
+                   >
+                     <Send className="w-5 h-5 mr-2" />
+                     {isSubmitting ? "Sending..." : t('contact.form.submit')}
+                   </Button>
                 </form>
               </Form>
             </CardContent>

@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/contexts/language-context";
 import { Play, Download } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import steamKitImage from "@assets/3d6eda70-9a41-439f-b7c5-d303f49416f8_1754863007760.png";
+import steamKitImage from "/assets/3d6eda70-9a41-439f-b7c5-d303f49416f8_1754863007760.png";
 
 interface Stats {
   schoolCount: number;

@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { FileUploader } from "@/components/FileUploader";
 import { Upload, Server, Cloud, Copy, Eye, Download, Trash2 } from "lucide-react";
-import { apiRequest } from "@/lib/queryClient";
+
 import type { UploadResult } from "@uppy/core";
 
 interface UploadedFile {
@@ -37,30 +37,27 @@ export function AdvancedFileUploader() {
   const [uploadFolder, setUploadFolder] = useState("uploads");
   const [isUploading, setIsUploading] = useState(false);
 
-  // Check S3 configuration on component mount
+  // Mock S3 configuration for static deployment
   const checkS3Config = async () => {
-    try {
-      const config = await apiRequest("/api/upload-status", "GET") as unknown as UploadConfig;
-      setS3Config(config);
-    } catch (error) {
-      console.error("Failed to check S3 config:", error);
-    }
+    // Simulate API call
+    await new Promise(resolve => setTimeout(resolve, 500));
+    setS3Config({
+      configured: false,
+      endpoint: "",
+      bucket: "",
+      credentials: ""
+    });
   };
 
-  // Handle Replit Object Storage uploads
+  // Mock Replit Object Storage uploads for static deployment
   const handleReplitUpload = async () => {
-    try {
-      const fileName = `file-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-      const response = await apiRequest(`/api/uploads/public`, "POST", { fileName }) as any;
-
-      return {
-        method: "PUT" as const,
-        url: response.uploadURL,
-      };
-    } catch (error) {
-      console.error("Error getting Replit upload URL:", error);
-      throw error;
-    }
+    // Simulate API call
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    
+    return {
+      method: "PUT" as const,
+      url: "https://mock-upload-url.com/upload",
+    };
   };
 
   const handleReplitUploadComplete = (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
